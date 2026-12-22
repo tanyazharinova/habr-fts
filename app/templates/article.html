@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }}: поиск по Хабру{% endblock %}
+{% block content %}
+<article class="article">
+  <p class="back"><a href="{{ qs(q=q) }}">← Назад к результатам</a></p>
+  <h1>{{ a.title }}</h1>
+  <p class="meta">
+    <span>{{ a.author or "автор не указан" }}</span>
+    {% if a.original_author and a.original_author != a.author %}<span>оригинал: {{ a.original_author }}</span>{% endif %}
+    {% if a.reading_time %}<span>{{ a.reading_time }} мин чтения</span>{% endif %}
+    {% if a.complexity %}<span>сложность: {{ a.complexity }}</span>{% endif %}
+  </p>
+  {% set tags = as_list(a.tags) %}{% set hubs = as_list(a.hubs) %}{% set flows = as_list(a.flows) %}
+  {% if tags or hubs or flows %}
+  <p class="chips">
+    {% for h in hubs %}<span class="chip hub">{{ h }}</span>{% endfor %}
+    {% for f in flows %}<span class="chip flow">{{ f }}</span>{% endfor %}
+    {% for t in tags %}<span class="chip">{{ t }}</span>{% endfor %}
+  </p>
+  {% endif %}
+  {% if lead %}<div class="lead prose">{{ lead }}</div>{% endif %}
+  <div class="prose">{{ body }}</div>
+  {% set src = a.url or a.original_url %}
+  {% if src and src.startswith("http") %}<p class="src"><a href="{{ src }}" rel="noopener noreferrer" target="_blank">Открыть на Хабре</a></p>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% if error %}
+<div class="notice error"><strong>Поиск не выполнился.</strong> {{ error }}<br>Проверьте подключение к базе и наличие SQL-функций.</div>
+{% elif not has_query %}
+<section class="empty">
+  <h1>Найдите статью по слову или фразе</h1>
+  <p>Слово ищется по началу формы: «реклам» найдёт «реклама», «рекламный», «рекламе». Фраза из нескольких слов — по каждому слову в любой форме.</p>
+  <p class="try"><span>Для примера:</span>{% for ex in examples %}<a href="{{ qs(q=ex) }}">{{ ex }}</a>{% endfor %}</p>
+</section>
+{% else %}
+<div class="layout">
+  <section class="hits">
+    <p class="status">
+      {% if total == 0 %}Ничего не найдено. Попробуйте другую форму слова или уберите фильтры.
+      {% else %}Найдено: {{ total }} {{ plural(total) }}{% if capped %}. Показаны лучшие совпадения, отсортированные по релевантности{% endif %}{% endif %}
+    </p>
+    {% set chips = [("tag", "Тег"), ("hub", "Хаб"), ("author", "Автор")] %}
+    {% if active.tag or active.hub or active.author %}
+    <p class="chips">
+      {% for key, label in chips if active[key] %}
+        {% set href = qs(q=q, tag=active.tag if key != 'tag' else none, hub=active.hub if key != 'hub' else none, author=active.author if key != 'author' else none) %}
+        <a class="chip" href="{{ href }}" hx-get="{{ href }}" hx-target="#results" hx-indicator="#loading" hx-push-url="true" title="Убрать фильтр">{{ label }}: {{ active[key] }} <span aria-hidden="true">×</span></a>
+      {% endfor %}
+    </p>
+    {% endif %}
+    <ol class="list">
+      {% for r in results %}
+      <li class="hit">
+        <h2><a href="/article/{{ r.id }}?q={{ q|urlencode }}">{{ r.title }}</a></h2>
+        <p class="meta">
+          <span>{{ r.author or "автор не указан" }}</span>
+          {% if r.columns %}<span class="cols">совпало: {{ r.columns|join(", ") }}</span>{% endif %}
+          <span class="rank" title="ts_rank_cd: {{ '%.3f'|format(r.rank) }}"><i style="width: {{ r.rank_pct }}%"></i></span>
+        </p>
+        {% for label, text in r.snippets %}
+        <p class="snip"><b>{{ label|lower }}</b> {{ text }}</p>
+        {% endfor %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if results|length < total %}
+    {% set more = qs(q=q, tag=active.tag, hub=active.hub, author=active.author, limit=limit + page) %}
+    <p class="more"><a class="btn" href="{{ more }}" hx-get="{{ more }}" hx-target="#results" hx-indicator="#loading" hx-push-url="true">Показать ещё</a></p>
+    {% endif %}
+  </section>
+
+  {% if facet_groups %}
+  <aside class="facets" aria-label="Фасеты">
+    {% for g in facet_groups %}
+    <section>
+      <h3>{{ g.title }}</h3>
+      <ul>
+        {% for f in g.entries %}
+        <li><a href="{{ f.href }}" hx-get="{{ f.href }}" hx-target="#results" hx-indicator="#loading" hx-push-url="true"
+               class="{{ 'on' if f.active }}" style="--w: {{ f.pct }}%" {% if f.active %}aria-current="true"{% endif %}>
+          <span class="name">{{ f.value }}</span><span class="n">{{ f.count }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+    <p class="hint">Счётчики посчитаны по всем найденным статьям. Выбранный фильтр сужает список слева.</p>
+  </aside>
+  {% endif %}
+</div>
+{% endif %}

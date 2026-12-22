@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="search" action="/" method="get" role="search"
+      hx-get="/" hx-trigger="input delay:350ms, submit" hx-target="#results" hx-replace-url="true" hx-indicator="#loading">
+  <label for="q" class="sr">Поисковый запрос</label>
+  <input id="q" name="q" type="search" value="{{ q }}" autocomplete="off" autofocus
+         placeholder="Слово или фраза, например «реклама в Яндексе»">
+  <button type="submit">Найти</button>
+</form>
+<div id="loading" class="loading" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span>Выполняется поиск...</div>
+<div id="results" aria-live="polite">{% include "_results.html" %}</div>
+{% endblock %}

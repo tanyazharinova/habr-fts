@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Поиск по статьям Хабра{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/2.0.4/htmx.min.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => { htmx.config.timeout = 60000; });
+    const failed = (text) => { const r = document.getElementById("results");
+      if (r) r.innerHTML = '<div class="notice error"><strong>' + text + '</strong> Повторите запрос или проверьте, что сервер и база запущены.</div>'; };
+    document.addEventListener("htmx:timeout", () => failed("Сервер слишком долго отвечает."));
+    document.addEventListener("htmx:sendError", () => failed("Нет связи с сервером."));
+    document.addEventListener("htmx:responseError", () => failed("Сервер вернул ошибку."));
+  </script>
+</head>
+<body>
+  <header class="top"><div class="wrap"><a class="brand" href="/">Поиск по Хабру</a></div></header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+  <footer class="wrap foot">
+    Морфологический поиск PostgreSQL (конфигурация <code>russian</code>), ранжирование <code>ts_rank_cd</code>,
+    фасеты по тегам, хабам и авторам.
+  </footer>
+</body>
+</html>
